@@ -87,17 +87,17 @@ function GapBar({ owed, received }: { owed: number; received: number }) {
     <div className="space-y-1.5 text-xs">
       <div className="flex gap-2 items-center">
         <span className="text-zinc-500 w-20 shrink-0">Owed (est.)</span>
-        <div className="flex-1 bg-zinc-800 rounded h-3 overflow-hidden">
-          <div className="bg-amber-500/60 h-full rounded" style={{ width: `${owedPct}%` }} />
+        <div className="flex-1 bg-zinc-100 rounded h-2.5 overflow-hidden">
+          <div className="bg-amber-400 h-full rounded" style={{ width: `${owedPct}%` }} />
         </div>
-        <span className="text-amber-400 w-14 text-right">{fmt$(owed)}</span>
+        <span className="text-amber-600 w-14 text-right font-mono">{fmt$(owed)}</span>
       </div>
       <div className="flex gap-2 items-center">
         <span className="text-zinc-500 w-20 shrink-0">Received</span>
-        <div className="flex-1 bg-zinc-800 rounded h-3 overflow-hidden">
-          <div className="bg-emerald-500/60 h-full rounded" style={{ width: `${recPct}%` }} />
+        <div className="flex-1 bg-zinc-100 rounded h-2.5 overflow-hidden">
+          <div className="bg-emerald-400 h-full rounded" style={{ width: `${recPct}%` }} />
         </div>
-        <span className="text-emerald-400 w-14 text-right">{fmt$(received)}</span>
+        <span className="text-emerald-600 w-14 text-right font-mono">{fmt$(received)}</span>
       </div>
     </div>
   );
@@ -105,13 +105,13 @@ function GapBar({ owed, received }: { owed: number; received: number }) {
 
 function HassleScore({ days, escalations }: { days: number; escalations: number }) {
   if (days === 0 && escalations === 0) {
-    return <span className="text-zinc-500">Resolved same day (nothing paid out)</span>;
+    return <span className="text-zinc-400">Resolved same day (nothing paid out)</span>;
   }
   const parts: string[] = [];
   if (days > 0) parts.push(`${days} day${days !== 1 ? "s" : ""} to resolve`);
   if (escalations > 0) parts.push(`${escalations} escalation${escalations !== 1 ? "s" : ""}`);
   return (
-    <span className={days > 20 || escalations >= 3 ? "text-red-400" : days > 7 ? "text-amber-400" : "text-zinc-300"}>
+    <span className={`font-mono ${days > 20 || escalations >= 3 ? "text-red-600" : days > 7 ? "text-amber-600" : "text-zinc-700"}`}>
       {parts.join(" · ")}
     </span>
   );
@@ -126,29 +126,29 @@ function ReportCard({ report, expanded, onToggle }: {
   const hasGap = report.gap_usd > 0;
 
   return (
-    <div className="border border-zinc-800 rounded-lg overflow-hidden">
+    <div className="bg-white border border-zinc-200 rounded-xl overflow-hidden">
       {/* Summary row */}
       <button
         onClick={onToggle}
-        className="w-full text-left px-5 py-4 hover:bg-zinc-900/40 transition-colors"
+        className="w-full text-left px-5 py-4 hover:bg-zinc-50 transition-colors"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="font-semibold text-zinc-100">{report.carrier}{report.flight_number ? report.flight_number : ""}</span>
-              <span className="text-zinc-400">{report.origin} → {report.dest}</span>
-              <span className="text-zinc-600">{report.flight_date}</span>
-              <span className={`text-xs rounded px-2 py-0.5 border ${
+              <span className="font-semibold text-zinc-900 font-mono">{report.carrier}{report.flight_number ?? ""}</span>
+              <span className="text-zinc-600 font-mono">{report.origin} → {report.dest}</span>
+              <span className="text-zinc-400 text-xs">{report.flight_date.split(" ")[0]}</span>
+              <span className={`text-xs rounded-full px-2.5 py-0.5 border ${
                 report.disruption === "cancellation"
-                  ? "bg-red-950 text-red-400 border-red-800"
+                  ? "bg-red-50 text-red-600 border-red-200"
                   : report.disruption === "missed_connection"
-                  ? "bg-amber-950 text-amber-400 border-amber-800"
-                  : "bg-zinc-900 text-zinc-400 border-zinc-700"
+                  ? "bg-amber-50 text-amber-700 border-amber-200"
+                  : "bg-zinc-50 text-zinc-500 border-zinc-200"
               }`}>
                 {disruptionLabel}
               </span>
               {report.multi_carrier && (
-                <span className="text-xs rounded px-2 py-0.5 border bg-blue-950 text-blue-400 border-blue-800">
+                <span className="text-xs rounded-full px-2.5 py-0.5 border bg-blue-50 text-blue-700 border-blue-200">
                   multi-carrier
                 </span>
               )}
@@ -157,31 +157,31 @@ function ReportCard({ report, expanded, onToggle }: {
           </div>
           <div className="text-right space-y-0.5 shrink-0">
             {hasGap ? (
-              <p className="text-sm font-semibold text-red-400">{fmt$(report.gap_usd)} gap</p>
+              <p className="text-sm font-semibold text-red-600 font-mono">{fmt$(report.gap_usd)} gap</p>
             ) : (
-              <p className="text-sm text-zinc-500">gap: {fmt$(report.gap_usd)}</p>
+              <p className="text-sm text-zinc-400 font-mono">gap: {fmt$(report.gap_usd)}</p>
             )}
-            <p className="text-xs text-zinc-600">{expanded ? "▲ collapse" : "▼ details"}</p>
+            <p className="text-xs text-zinc-400">{expanded ? "▲ collapse" : "▼ details"}</p>
           </div>
         </div>
       </button>
 
       {/* Expanded detail */}
       {expanded && (
-        <div className="border-t border-zinc-800 px-5 py-5 space-y-6">
+        <div className="border-t border-zinc-100 px-5 py-5 space-y-6">
           {/* Gap bar */}
           <div className="space-y-2">
-            <p className="text-xs text-zinc-600 uppercase tracking-wider">Compensation gap (estimated)</p>
+            <p className="text-xs text-zinc-400 uppercase tracking-wider">The gap (estimated)</p>
             <GapBar owed={report.owed_usd} received={report.received_usd} />
-            <p className="text-xs text-zinc-700">
+            <p className="text-xs text-zinc-400">
               Owed figures are estimates based on applicable rules and carrier commitments.
-              All figures in USD. &quot;Received&quot; uses cash-equivalent value, discounted for restrictions and expiration.
+              &quot;Received&quot; uses cash-equivalent value, discounted for restrictions and expiration.
             </p>
           </div>
 
           {/* Hassle */}
           <div className="space-y-1">
-            <p className="text-xs text-zinc-600 uppercase tracking-wider">Hassle cost</p>
+            <p className="text-xs text-zinc-400 uppercase tracking-wider">How much of a hassle</p>
             <div className="text-sm space-y-1">
               <div className="flex gap-2">
                 <span className="text-zinc-500 w-32 shrink-0">Time to resolve</span>
@@ -190,7 +190,7 @@ function ReportCard({ report, expanded, onToggle }: {
               {report.complaints_filed > 0 && (
                 <div className="flex gap-2">
                   <span className="text-zinc-500 w-32 shrink-0">Formal complaints</span>
-                  <span className="text-zinc-300">{report.complaints_filed}</span>
+                  <span className="text-zinc-700 font-mono">{report.complaints_filed}</span>
                 </div>
               )}
             </div>
@@ -199,15 +199,15 @@ function ReportCard({ report, expanded, onToggle }: {
           {/* What was offered */}
           {report.offered && (
             <div className="space-y-1">
-              <p className="text-xs text-zinc-600 uppercase tracking-wider">What was offered</p>
-              <p className="text-sm text-zinc-400 leading-relaxed">{report.offered}</p>
+              <p className="text-xs text-zinc-400 uppercase tracking-wider">What was offered</p>
+              <p className="text-sm text-zinc-600 leading-relaxed">{report.offered}</p>
             </div>
           )}
 
           {/* Liability gap */}
           {report.liability_gap_note && (
-            <div className="border border-blue-900 bg-blue-950/30 rounded-lg p-4 text-sm text-blue-300 space-y-1">
-              <p className="font-medium text-xs uppercase tracking-wider text-blue-500">Liability gap</p>
+            <div className="border border-blue-200 bg-blue-50 rounded-lg p-4 text-sm text-blue-800 space-y-1">
+              <p className="font-medium text-xs uppercase tracking-wider text-blue-500">Who&apos;s on the hook</p>
               <p>{report.liability_gap_note}</p>
             </div>
           )}
@@ -215,45 +215,45 @@ function ReportCard({ report, expanded, onToggle }: {
           {/* Compensation items */}
           {report.compensation_items && report.compensation_items.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs text-zinc-600 uppercase tracking-wider">Compensation breakdown</p>
+              <p className="text-xs text-zinc-400 uppercase tracking-wider">What happened</p>
               <div className="space-y-2">
                 {report.compensation_items.filter(i => !i.is_owed_estimate).map((item, idx) => (
                   <div key={idx} className="flex gap-3 text-sm">
-                    <span className={`shrink-0 mt-0.5 ${item.received ? "text-emerald-500" : "text-zinc-600"}`}>
+                    <span className={`shrink-0 mt-0.5 ${item.received ? "text-emerald-600" : "text-zinc-300"}`}>
                       {item.received ? "✓" : "·"}
                     </span>
                     <div className="space-y-0.5 flex-1 min-w-0">
-                      <p className={item.received ? "text-zinc-300" : "text-zinc-500"}>{item.description}</p>
+                      <p className={item.received ? "text-zinc-700" : "text-zinc-400"}>{item.description}</p>
                       {item.restrictions && (
-                        <p className="text-xs text-amber-600">{item.restrictions}</p>
+                        <p className="text-xs text-amber-700">{item.restrictions}</p>
                       )}
                       {item.face_value_usd != null && item.cash_equiv_usd != null && item.face_value_usd !== item.cash_equiv_usd && (
-                        <p className="text-xs text-zinc-600">
-                          Face {fmt$(item.face_value_usd)} · cash equivalent {fmt$(item.cash_equiv_usd)}
+                        <p className="text-xs text-zinc-400 font-mono">
+                          Face {fmt$(item.face_value_usd)} · cash equiv {fmt$(item.cash_equiv_usd)}
                         </p>
                       )}
                     </div>
                     {item.cash_equiv_usd != null && item.cash_equiv_usd > 0 && (
-                      <span className="text-emerald-600 text-xs shrink-0 mt-0.5">{fmt$(item.cash_equiv_usd)}</span>
+                      <span className="text-emerald-600 text-xs shrink-0 mt-0.5 font-mono">{fmt$(item.cash_equiv_usd)}</span>
                     )}
                   </div>
                 ))}
               </div>
 
               {report.compensation_items.some(i => i.is_owed_estimate) && (
-                <div className="border-t border-zinc-800 pt-3 space-y-2">
-                  <p className="text-xs text-zinc-600">Estimated owed (based on rules and carrier commitments):</p>
+                <div className="border-t border-zinc-100 pt-3 space-y-2">
+                  <p className="text-xs text-zinc-400">What they should have gotten (based on the rules):</p>
                   {report.compensation_items.filter(i => i.is_owed_estimate).map((item, idx) => (
                     <div key={idx} className="flex gap-3 text-sm">
-                      <span className="shrink-0 mt-0.5 text-amber-600">→</span>
+                      <span className="shrink-0 mt-0.5 text-amber-500">→</span>
                       <div className="space-y-0.5 flex-1 min-w-0">
-                        <p className="text-zinc-400">{item.description}</p>
+                        <p className="text-zinc-600">{item.description}</p>
                         {item.owed_basis && (
-                          <p className="text-xs text-zinc-600 leading-relaxed">{item.owed_basis}</p>
+                          <p className="text-xs text-zinc-400 leading-relaxed">{item.owed_basis}</p>
                         )}
                       </div>
                       {item.cash_equiv_usd != null && (
-                        <span className="text-amber-500 text-xs shrink-0 mt-0.5">{fmt$(item.cash_equiv_usd)} est.</span>
+                        <span className="text-amber-600 text-xs shrink-0 mt-0.5 font-mono">{fmt$(item.cash_equiv_usd)} est.</span>
                       )}
                     </div>
                   ))}
@@ -265,27 +265,27 @@ function ReportCard({ report, expanded, onToggle }: {
           {/* Legs */}
           {report.legs && report.legs.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs text-zinc-600 uppercase tracking-wider">Itinerary</p>
+              <p className="text-xs text-zinc-400 uppercase tracking-wider">Itinerary</p>
               {(["planned", "actual"] as const).map(type => {
                 const legs = report.legs!.filter(l => l.leg_type === type);
                 if (legs.length === 0) return null;
                 return (
                   <div key={type}>
-                    <p className="text-xs text-zinc-700 mb-1 capitalize">{type}:</p>
+                    <p className="text-xs text-zinc-400 mb-1 capitalize">{type}:</p>
                     <div className="space-y-1">
                       {legs.map((leg, i) => (
                         <div key={i} className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-zinc-500">
-                          <span className="text-zinc-400">
+                          <span className="text-zinc-700 font-mono">
                             {leg.carrier}{leg.flight_number ? ` ${leg.flight_number}` : ""}{" "}
                             {leg.origin ?? "?"}→{leg.dest ?? "?"}
                           </span>
                           {leg.jurisdiction && leg.jurisdiction !== "NONE" && (
-                            <span className="text-zinc-700">{JURISDICTION_LABELS[leg.jurisdiction] ?? leg.jurisdiction}</span>
+                            <span className="text-zinc-400">{JURISDICTION_LABELS[leg.jurisdiction] ?? leg.jurisdiction}</span>
                           )}
                           {leg.disruption && (
-                            <span className="text-red-600">{leg.disruption.replace("_", " ")}</span>
+                            <span className="text-red-500">{leg.disruption.replace("_", " ")}</span>
                           )}
-                          {leg.notes && <span className="text-zinc-700 w-full">{leg.notes}</span>}
+                          {leg.notes && <span className="text-zinc-400 w-full">{leg.notes}</span>}
                         </div>
                       ))}
                     </div>
@@ -347,25 +347,25 @@ function SubmitForm({ onSuccess }: { onSuccess: () => void }) {
     }
   }
 
-  const inputCls = "bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-zinc-500 w-full";
+  const inputCls = "bg-white border border-zinc-300 rounded-lg px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-100 w-full";
   const labelCls = "flex flex-col gap-1 text-xs text-zinc-500";
 
   if (!open) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="px-5 py-2.5 border border-zinc-700 text-zinc-300 rounded text-sm font-medium hover:border-zinc-500 hover:text-zinc-100 transition-colors"
+        className="px-5 py-2.5 border border-zinc-300 text-zinc-700 rounded-lg text-sm font-medium hover:border-zinc-500 hover:text-zinc-900 transition-colors"
       >
-        + Report your disruption
+        + Add your story
       </button>
     );
   }
 
   return (
-    <form onSubmit={submit} className="border border-zinc-700 rounded-lg p-5 space-y-4">
+    <form onSubmit={submit} className="bg-white border border-zinc-200 rounded-xl p-5 space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium">Report a disruption</p>
-        <button type="button" onClick={() => setOpen(false)} className="text-zinc-600 hover:text-zinc-400 text-sm">cancel</button>
+        <p className="text-sm font-semibold text-zinc-900">What happened to you?</p>
+        <button type="button" onClick={() => setOpen(false)} className="text-zinc-400 hover:text-zinc-600 text-sm transition-colors">cancel</button>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -373,10 +373,10 @@ function SubmitForm({ onSuccess }: { onSuccess: () => void }) {
           Date <input type="date" value={form.flight_date} onChange={e => set("flight_date", e.target.value)} className={inputCls} required />
         </label>
         <label className={labelCls}>
-          Carrier <input type="text" value={form.carrier} onChange={e => set("carrier", e.target.value.toUpperCase())} placeholder="UA" maxLength={3} className={inputCls} required />
+          Carrier <input type="text" value={form.carrier} onChange={e => set("carrier", e.target.value.toUpperCase())} placeholder="UA" maxLength={3} className={`${inputCls} font-mono uppercase`} required />
         </label>
         <label className={labelCls}>
-          Flight # <input type="text" value={form.flight_number} onChange={e => set("flight_number", e.target.value)} placeholder="1546" className={inputCls} />
+          Flight # <input type="text" value={form.flight_number} onChange={e => set("flight_number", e.target.value)} placeholder="1546" className={`${inputCls} font-mono`} />
         </label>
         <label className={labelCls}>
           Type
@@ -391,56 +391,56 @@ function SubmitForm({ onSuccess }: { onSuccess: () => void }) {
 
       <div className="grid grid-cols-2 gap-3">
         <label className={labelCls}>
-          Origin <input type="text" value={form.origin} onChange={e => set("origin", e.target.value.toUpperCase())} placeholder="SAN" maxLength={3} className={inputCls} required />
+          Origin <input type="text" value={form.origin} onChange={e => set("origin", e.target.value.toUpperCase())} placeholder="SAN" maxLength={3} className={`${inputCls} font-mono uppercase`} required />
         </label>
         <label className={labelCls}>
-          Dest <input type="text" value={form.dest} onChange={e => set("dest", e.target.value.toUpperCase())} placeholder="EWR" maxLength={3} className={inputCls} required />
+          Dest <input type="text" value={form.dest} onChange={e => set("dest", e.target.value.toUpperCase())} placeholder="EWR" maxLength={3} className={`${inputCls} font-mono uppercase`} required />
         </label>
       </div>
 
       <label className={labelCls}>
-        Reason given by carrier
+        What reason did the airline give?
         <input type="text" value={form.reason_given} onChange={e => set("reason_given", e.target.value)} placeholder="e.g. Weather, Mechanical issue" className={inputCls} />
       </label>
 
       <label className={labelCls}>
-        Notice received (hours before scheduled departure; 0 = at the gate)
-        <input type="number" value={form.notice_hours} onChange={e => set("notice_hours", e.target.value)} placeholder="0" step="0.5" className={inputCls} />
+        How much notice did you get? (hours; 0 = told at the gate)
+        <input type="number" value={form.notice_hours} onChange={e => set("notice_hours", e.target.value)} placeholder="0" step="0.5" className={`${inputCls} font-mono`} />
       </label>
 
       <label className={labelCls}>
-        What was offered or given
+        What did they offer or give you?
         <textarea value={form.offered} onChange={e => set("offered", e.target.value)} rows={2} placeholder="e.g. Meal voucher $15, hotel, rebooked on next flight" className={`${inputCls} resize-none`} />
       </label>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <label className={labelCls}>
-          Received (cash equiv. $USD)
-          <input type="number" value={form.received_value_usd} onChange={e => set("received_value_usd", e.target.value)} step="1" className={inputCls} />
+          Value received ($)
+          <input type="number" value={form.received_value_usd} onChange={e => set("received_value_usd", e.target.value)} step="1" className={`${inputCls} font-mono`} />
         </label>
         <label className={labelCls}>
           Days to resolve
-          <input type="number" value={form.days_to_resolve} onChange={e => set("days_to_resolve", e.target.value)} min="0" className={inputCls} />
+          <input type="number" value={form.days_to_resolve} onChange={e => set("days_to_resolve", e.target.value)} min="0" className={`${inputCls} font-mono`} />
         </label>
         <label className={labelCls}>
           Formal complaints
-          <input type="number" value={form.complaints_filed} onChange={e => set("complaints_filed", e.target.value)} min="0" className={inputCls} />
+          <input type="number" value={form.complaints_filed} onChange={e => set("complaints_filed", e.target.value)} min="0" className={`${inputCls} font-mono`} />
         </label>
         <label className={labelCls}>
           Escalations
-          <input type="number" value={form.escalations} onChange={e => set("escalations", e.target.value)} min="0" className={inputCls} />
+          <input type="number" value={form.escalations} onChange={e => set("escalations", e.target.value)} min="0" className={`${inputCls} font-mono`} />
         </label>
       </div>
 
-      <p className="text-xs text-zinc-700">
-        &ldquo;Received&rdquo; should be your best estimate of cash-equivalent value —
-        discount travel credits for restrictions and expiration dates.
-        All figures are estimates and are labeled as such.
+      <p className="text-xs text-zinc-400">
+        For &ldquo;value received,&rdquo; use your best estimate of what it was actually worth in cash —
+        a $200 travel credit with a 6-month expiry isn&apos;t worth $200.
+        Everything is marked as an estimate.
       </p>
 
-      {error && <p className="text-red-400 text-xs">{error}</p>}
+      {error && <p className="text-red-600 text-xs">{error}</p>}
 
-      <button type="submit" disabled={loading} className="px-5 py-2 bg-zinc-100 text-zinc-900 rounded text-sm font-medium hover:bg-white disabled:opacity-50 transition-colors">
+      <button type="submit" disabled={loading} className="px-5 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 disabled:opacity-50 transition-colors">
         {loading ? "submitting…" : "Submit report"}
       </button>
     </form>
@@ -459,7 +459,6 @@ export default function ReportsPage() {
       const res = await fetch(`${API}/api/reports`);
       if (!res.ok) throw new Error(`API error ${res.status}`);
       const list: Report[] = await res.json();
-      // Fetch full detail for each (legs + items)
       const full = await Promise.all(
         list.map(r => fetch(`${API}/api/reports/${r.report_id}`).then(x => x.json()))
       );
@@ -477,32 +476,30 @@ export default function ReportsPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-2 max-w-2xl">
-        <h1 className="text-lg font-semibold">Compensation gap</h1>
+        <h1 className="text-2xl font-semibold">What you were owed</h1>
         <p className="text-zinc-500 text-sm leading-relaxed">
-          BTS on-time data records flights, not passengers. It shows how airlines code disruptions —
-          not what passengers were owed or what it cost to get it.
-          These reports fill the gap: planned vs. actual itinerary, what each carrier was obligated to provide
-          under applicable rules, what was actually received, and how long it took.
+          Government flight data tracks the airline's side of the story — not yours.
+          These cases show what real passengers were owed, what they actually got,
+          and how long it took to sort out.
         </p>
-        <p className="text-zinc-600 text-xs">
-          Owed figures are estimates based on published rules and carrier commitments and should be verified independently.
-          Cash-equivalent values discount credits and vouchers that carry restrictions or expiration dates.
+        <p className="text-zinc-400 text-xs">
+          Dollar amounts are estimates based on published rules and airline commitments — verify before using in a claim.
+          Travel credits and vouchers are discounted for restrictions and expiration dates.
         </p>
       </div>
 
       <SubmitForm onSuccess={load} />
 
       {error && (
-        <p className="text-red-400 text-sm">
-          Error: {error} — is the API running?{" "}
-          <code className="text-zinc-500">uvicorn pipeline.api:app --reload</code>
+        <p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+          Error: {error} — is the API running?
         </p>
       )}
 
-      {loading && <p className="text-zinc-600 text-sm">Loading reports…</p>}
+      {loading && <p className="text-zinc-400 text-sm">Loading reports…</p>}
 
       {reports && reports.length > 0 && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {reports.map(r => (
             <ReportCard
               key={r.report_id}

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
 const API = "http://localhost:8000";
 
@@ -76,24 +78,24 @@ function VerdictCard({ verdict, code, label }: { verdict: Verdict | null; code: 
   const causeLine = code ? `${code} — ${label ?? "Unknown"}` : "—";
 
   const verdictColors = {
-    Plausible: "border-emerald-700 bg-emerald-950/40",
-    Questionable: "border-amber-700 bg-amber-950/40",
-    Suspicious: "border-red-700 bg-red-950/40",
+    Plausible: "border-emerald-200 bg-emerald-50",
+    Questionable: "border-amber-200 bg-amber-50",
+    Suspicious: "border-red-200 bg-red-50",
   };
   const verdictTextColors = {
-    Plausible: "text-emerald-400",
-    Questionable: "text-amber-400",
-    Suspicious: "text-red-400",
+    Plausible: "text-emerald-700",
+    Questionable: "text-amber-700",
+    Suspicious: "text-red-700",
   };
 
-  const borderClass = verdict ? verdictColors[verdict.label] : "border-zinc-800 bg-zinc-900/30";
-  const textClass = verdict ? verdictTextColors[verdict.label] : "text-zinc-400";
+  const borderClass = verdict ? verdictColors[verdict.label] : "border-zinc-200 bg-zinc-50";
+  const textClass = verdict ? verdictTextColors[verdict.label] : "text-zinc-500";
 
   return (
     <div className={`rounded-lg border p-4 space-y-3 ${borderClass}`}>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
-        <span className="text-zinc-400">
-          Reported cause: <span className="text-zinc-200 font-medium">{causeLine}</span>
+        <span className="text-zinc-600">
+          Reported cause: <span className="text-zinc-900 font-medium font-mono">{causeLine}</span>
         </span>
         {verdict && (
           <span>
@@ -103,16 +105,16 @@ function VerdictCard({ verdict, code, label }: { verdict: Verdict | null; code: 
         )}
       </div>
       {verdict && (
-        <ul className="space-y-1.5 text-xs text-zinc-400">
+        <ul className="space-y-1.5 text-xs text-zinc-600">
           {verdict.rules.map((r, i) => (
             <li key={i} className="flex gap-2">
               <span className="shrink-0 mt-0.5">
                 {r.positive === true ? (
-                  <span className="text-emerald-500">✓</span>
+                  <span className="text-emerald-600">✓</span>
                 ) : r.positive === false ? (
-                  <span className="text-red-400">✗</span>
+                  <span className="text-red-500">✗</span>
                 ) : (
-                  <span className="text-zinc-500">·</span>
+                  <span className="text-zinc-400">·</span>
                 )}
               </span>
               <span>{r.text}</span>
@@ -145,52 +147,52 @@ function CostCard({ code, carrier, commitments }: { code: string | null; carrier
     : [];
 
   return (
-    <div className="border border-zinc-800 rounded-lg p-4 space-y-3">
-      <p className="text-xs text-zinc-500 uppercase tracking-wider">What this coding cost you</p>
+    <div className="border border-zinc-200 bg-white rounded-lg p-4 space-y-3">
+      <p className="text-xs text-zinc-400 uppercase tracking-wider">What this means for you</p>
       {isExtraordinary && (
-        <p className="text-sm text-zinc-400">
-          This cancellation is coded <span className="text-zinc-200 font-medium">{code} ({codeNames[code!]})</span>.{" "}
-          DOT customer service commitments apply only to carrier-caused (code A) disruptions.
-          With this coding, the carrier has no obligation under its published commitments to provide meals, hotel, or rebooking assistance.
+        <p className="text-sm text-zinc-600">
+          This was reported as <span className="text-zinc-900 font-medium">{codeNames[code!]}</span>.{" "}
+          Airlines only have to provide meals, a hotel, and rebooking help when <em>they</em> caused the problem.
+          With a weather excuse, they owe you nothing under current rules.
         </p>
       )}
       {controllable && (
-        <p className="text-sm text-zinc-400">
-          Carrier-caused cancellations (code A) trigger {carrier}&apos;s published customer service commitments.
+        <p className="text-sm text-zinc-600">
+          Since the airline caused this cancellation, {carrier}&apos;s own customer service commitments apply.
         </p>
       )}
       {commitments ? (
         <>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-zinc-400">
             {isExtraordinary
-              ? `If this had been coded A — ${carrier} commits to:`
+              ? `If the airline had caused it, ${carrier} would owe you:`
               : `${carrier} commits to:`}
           </p>
           <ul className="space-y-1.5 text-xs">
             {items.map((item, i) => (
               <li key={i} className="flex gap-2 items-start">
-                <span className={`shrink-0 mt-0.5 ${item.value ? "text-emerald-500" : "text-zinc-600"}`}>
+                <span className={`shrink-0 mt-0.5 ${item.value ? "text-emerald-600" : "text-zinc-300"}`}>
                   {item.value ? "✓" : "✗"}
                 </span>
-                <span className={item.value ? "text-zinc-300" : "text-zinc-600"}>
+                <span className={item.value ? "text-zinc-700" : "text-zinc-400"}>
                   {item.label}
-                  {item.note && <span className="text-zinc-500 ml-1">({item.note})</span>}
+                  {item.note && <span className="text-zinc-400 ml-1">({item.note})</span>}
                 </span>
               </li>
             ))}
           </ul>
           {commitments.source_url && (
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-zinc-400">
               Source:{" "}
-              <a href={commitments.source_url} target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-400 transition-colors">
+              <a href={commitments.source_url} target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-600 transition-colors">
                 DOT Airline Customer Service Dashboard
               </a>
-              {commitments.verify_note && <span> · Note: {commitments.verify_note.split(".")[0]}.</span>}
+              {commitments.verify_note && <span> · {commitments.verify_note.split(".")[0]}.</span>}
             </p>
           )}
         </>
       ) : (
-        <p className="text-xs text-zinc-600">No commitment data on file for {carrier}. Check the DOT Airline Customer Service Dashboard.</p>
+        <p className="text-xs text-zinc-400">No commitment data on file for {carrier}. Check the DOT Airline Customer Service Dashboard.</p>
       )}
     </div>
   );
@@ -208,18 +210,18 @@ function ContextRow({
   highlight?: "red" | "amber" | "green";
 }) {
   const valueClass =
-    highlight === "red" ? "text-red-400" :
-    highlight === "amber" ? "text-amber-400" :
-    highlight === "green" ? "text-emerald-400" :
-    "text-zinc-200";
+    highlight === "red" ? "text-red-600" :
+    highlight === "amber" ? "text-amber-600" :
+    highlight === "green" ? "text-emerald-600" :
+    "text-zinc-900";
 
   return (
     <div className="flex justify-between gap-4 text-sm">
       <span className="text-zinc-500">{label}</span>
-      <span className={`${valueClass} tabular-nums`}>
+      <span className={`${valueClass} tabular-nums font-mono`}>
         {typeof today === "number" ? today.toLocaleString() : today}
         {median != null && (
-          <span className="text-zinc-600 ml-2 text-xs font-normal">
+          <span className="text-zinc-400 ml-2 text-xs font-normal font-sans">
             (typical this month: {median % 1 === 0 ? median : median.toFixed(1)})
           </span>
         )}
@@ -233,29 +235,29 @@ function LegCard({ leg, commitments }: { leg: Leg; commitments: Commitments | nu
   const disrupted = isDisrupted(leg);
 
   return (
-    <div className="border border-zinc-800 rounded-lg p-5 space-y-4">
+    <div className="bg-white border border-zinc-200 rounded-xl p-5 space-y-4">
       {/* Header */}
       <div className="flex items-baseline gap-3 flex-wrap">
-        <span className="text-xl font-semibold">{leg.carrier}{leg.flight_number}</span>
-        <span className="text-zinc-300">{leg.origin} → {leg.dest}</span>
-        <span className="text-zinc-500 text-sm">{leg.date}</span>
+        <span className="text-xl font-semibold font-mono">{leg.carrier}{leg.flight_number}</span>
+        <span className="text-zinc-700">{leg.origin} → {leg.dest}</span>
+        <span className="text-zinc-400 text-sm">{leg.date}</span>
         {leg.cancelled ? (
-          <span className="text-xs bg-red-950 text-red-400 border border-red-800 rounded px-2 py-0.5">
+          <span className="text-xs bg-red-50 text-red-600 border border-red-200 rounded-full px-2.5 py-0.5">
             CANCELLED
           </span>
         ) : leg.arr_delay_min != null && leg.arr_delay_min >= 60 ? (
-          <span className="text-xs bg-amber-950 text-amber-400 border border-amber-800 rounded px-2 py-0.5">
+          <span className="text-xs bg-amber-50 text-amber-700 border border-amber-200 rounded-full px-2.5 py-0.5">
             {leg.arr_delay_min} MIN LATE
           </span>
         ) : null}
       </div>
 
-      {/* Verdict card — cancelled or significantly delayed legs only */}
+      {/* Verdict */}
       {disrupted && (leg.cancelled ? (
         <VerdictCard verdict={leg.verdict} code={leg.cancellation_code} label={leg.cancellation_label} />
       ) : leg.arr_delay_min != null && leg.arr_delay_min >= 60 ? (
-        <div className="border border-amber-800 bg-amber-950/30 rounded-lg p-4 text-sm text-amber-300">
-          Arrival delay: <span className="font-semibold">{leg.arr_delay_min} min</span> — delay attribution breakdown not shown (only available in BTS delay-causes data).
+        <div className="border border-amber-200 bg-amber-50 rounded-lg p-4 text-sm text-amber-800">
+          Arrived <span className="font-semibold font-mono">{leg.arr_delay_min} min</span> late — we can show cancellation reasons but not delay breakdowns for this dataset.
         </div>
       ) : null)}
 
@@ -263,24 +265,24 @@ function LegCard({ leg, commitments }: { leg: Leg; commitments: Commitments | nu
       <div className="space-y-1 text-sm">
         <div className="flex justify-between gap-4">
           <span className="text-zinc-500">Scheduled dep</span>
-          <span className="text-zinc-200">{fmtTime(leg.sched_dep)}</span>
+          <span className="text-zinc-900 font-mono">{fmtTime(leg.sched_dep)}</span>
         </div>
         <div className="flex justify-between gap-4">
           <span className="text-zinc-500">Scheduled time</span>
-          <span className="text-zinc-200">{leg.sched_elapsed_min != null ? `${leg.sched_elapsed_min} min` : "—"}</span>
+          <span className="text-zinc-900 font-mono">{leg.sched_elapsed_min != null ? `${leg.sched_elapsed_min} min` : "—"}</span>
         </div>
         <div className="flex justify-between gap-4">
           <span className="text-zinc-500">Tail number</span>
-          <span className={leg.tail_number ? "text-zinc-200" : "text-zinc-600"}>{leg.tail_number ?? "(none assigned)"}</span>
+          <span className={`font-mono ${leg.tail_number ? "text-zinc-900" : "text-zinc-400"}`}>{leg.tail_number ?? "(none assigned)"}</span>
         </div>
         {!leg.cancelled && (
           <div className="flex justify-between gap-4">
             <span className="text-zinc-500">Arrival delay</span>
-            <span className={
-              leg.arr_delay_min != null && leg.arr_delay_min >= 60 ? "text-red-400" :
-              leg.arr_delay_min != null && leg.arr_delay_min < 0 ? "text-emerald-400" :
-              "text-zinc-200"
-            }>
+            <span className={`font-mono ${
+              leg.arr_delay_min != null && leg.arr_delay_min >= 60 ? "text-red-600" :
+              leg.arr_delay_min != null && leg.arr_delay_min < 0 ? "text-emerald-600" :
+              "text-zinc-900"
+            }`}>
               {leg.arr_delay_min != null ? `${leg.arr_delay_min} min` : "—"}
             </span>
           </div>
@@ -288,34 +290,34 @@ function LegCard({ leg, commitments }: { leg: Leg; commitments: Commitments | nu
       </div>
 
       {/* Context */}
-      <div className="border-t border-zinc-800 pt-4 space-y-1.5">
-        <p className="text-zinc-600 text-xs uppercase tracking-wider mb-3">Context — {leg.date}</p>
-        <ContextRow label={`${leg.carrier} flights nationwide`} today={ctx.carrier_flights} />
+      <div className="bg-zinc-50 rounded-lg p-4 space-y-1.5">
+        <p className="text-zinc-400 text-xs uppercase tracking-wider mb-3">What else happened that day</p>
+        <ContextRow label={`${leg.carrier} total flights`} today={ctx.carrier_flights} />
         <ContextRow
-          label={`${leg.carrier} cancellations nationwide`}
+          label={`${leg.carrier} cancellations`}
           today={ctx.carrier_cancellations}
           median={ctx.carrier_cancellations_monthly_median}
         />
         <ContextRow
-          label={`${leg.carrier} weather cancellations nationwide`}
+          label={`${leg.carrier} weather cancellations`}
           today={ctx.carrier_weather_cancellations}
           median={ctx.carrier_weather_cancellations_monthly_median}
           highlight={ctx.carrier_weather_cancellations === 0 ? undefined : ctx.other_carrier_weather_cancellations_at_airports === 0 ? "amber" : undefined}
         />
         <ContextRow
-          label={`Other-airline weather cancels at ${leg.origin} or ${leg.dest}`}
+          label={`Other airlines' weather cancels at ${leg.origin} or ${leg.dest}`}
           today={ctx.other_carrier_weather_cancellations_at_airports}
           highlight={ctx.other_carrier_weather_cancellations_at_airports === 0 ? "amber" : "green"}
         />
-        <ContextRow label={`Weather cancels touching ${leg.origin} (all airlines)`} today={ctx.origin_weather_cancellations_all_airlines} />
-        <ContextRow label={`Weather cancels touching ${leg.dest} (all airlines)`} today={ctx.dest_weather_cancellations_all_airlines} />
-        <ContextRow label="Times this route ran this month" today={ctx.times_ran_this_route_this_month} />
-        <p className="text-zinc-700 text-xs pt-1">
-          BTS on-time data is revised quarterly — counts may differ from earlier exports.
+        <ContextRow label={`Weather cancels at ${leg.origin} (all airlines)`} today={ctx.origin_weather_cancellations_all_airlines} />
+        <ContextRow label={`Weather cancels at ${leg.dest} (all airlines)`} today={ctx.dest_weather_cancellations_all_airlines} />
+        <ContextRow label="Times this route flew this month" today={ctx.times_ran_this_route_this_month} />
+        <p className="text-zinc-400 text-xs pt-1">
+          Numbers come from federal on-time data and may be revised over time.
         </p>
       </div>
 
-      {/* Cost section — only for cancelled legs */}
+      {/* Cost section */}
       {leg.cancelled && (
         <CostCard code={leg.cancellation_code} carrier={leg.carrier} commitments={commitments} />
       )}
@@ -325,19 +327,20 @@ function LegCard({ leg, commitments }: { leg: Leg; commitments: Commitments | nu
 
 function NormalLegRow({ leg }: { leg: Leg }) {
   return (
-    <div className="flex items-center justify-between py-2 px-4 text-sm text-zinc-500 border-b border-zinc-900 last:border-0">
-      <span>{leg.origin} → {leg.dest}  {fmtTime(leg.sched_dep)}</span>
-      <span className={leg.arr_delay_min != null && leg.arr_delay_min < 0 ? "text-emerald-600" : ""}>
+    <div className="flex items-center justify-between py-2 px-4 text-sm text-zinc-500 border-b border-zinc-100 last:border-0">
+      <span className="font-mono">{leg.origin} → {leg.dest}  {fmtTime(leg.sched_dep)}</span>
+      <span className={`font-mono ${leg.arr_delay_min != null && leg.arr_delay_min < 0 ? "text-emerald-600" : ""}`}>
         {leg.arr_delay_min != null ? `${leg.arr_delay_min > 0 ? "+" : ""}${leg.arr_delay_min} min` : "on time"}
       </span>
     </div>
   );
 }
 
-export default function LookupPage() {
-  const [date, setDate] = useState("2024-05-01");
-  const [carrier, setCarrier] = useState("UA");
-  const [flightNum, setFlightNum] = useState("1546");
+function LookupPageInner() {
+  const searchParams = useSearchParams();
+  const [date, setDate] = useState(searchParams.get("date") ?? "");
+  const [carrier, setCarrier] = useState(searchParams.get("carrier") ?? "");
+  const [flightNum, setFlightNum] = useState(searchParams.get("flight") ?? "");
   const [originFilter, setOriginFilter] = useState("");
   const [destFilter, setDestFilter] = useState("");
   const [result, setResult] = useState<FlightResult | null>(null);
@@ -345,30 +348,27 @@ export default function LookupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showNormal, setShowNormal] = useState(false);
+  const autoSearched = useRef(false);
 
-  async function lookup(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function doLookup(d: string, c: string, f: string, origin = "", dest = "") {
     setLoading(true);
     setError(null);
     setResult(null);
     setCommitments(null);
     setShowNormal(false);
     try {
-      let url = `${API}/api/flight?date=${date}&carrier=${carrier.toUpperCase()}&flight=${flightNum}`;
-      if (originFilter.trim()) url += `&origin=${originFilter.trim().toUpperCase()}`;
-      if (destFilter.trim()) url += `&dest=${destFilter.trim().toUpperCase()}`;
+      let url = `${API}/api/flight?date=${d}&carrier=${c.toUpperCase()}&flight=${f}`;
+      if (origin.trim()) url += `&origin=${origin.trim().toUpperCase()}`;
+      if (dest.trim()) url += `&dest=${dest.trim().toUpperCase()}`;
 
       const [flightRes, commitRes] = await Promise.all([
         fetch(url),
-        fetch(`${API}/api/commitments/${carrier.toUpperCase()}`),
+        fetch(`${API}/api/commitments/${c.toUpperCase()}`),
       ]);
       if (!flightRes.ok) throw new Error(`API error ${flightRes.status}`);
       const flightData = await flightRes.json();
       setResult(flightData);
-      if (commitRes.ok) {
-        const c = await commitRes.json();
-        setCommitments(c);
-      }
+      if (commitRes.ok) setCommitments(await commitRes.json());
     } catch (err) {
       setError(err instanceof Error ? err.message : "unknown error");
     } finally {
@@ -376,38 +376,55 @@ export default function LookupPage() {
     }
   }
 
+  useEffect(() => {
+    const d = searchParams.get("date");
+    const c = searchParams.get("carrier");
+    const f = searchParams.get("flight");
+    if (!autoSearched.current && d && c && f) {
+      autoSearched.current = true;
+      doLookup(d, c, f);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    doLookup(date, carrier, flightNum, originFilter, destFilter);
+  }
+
   const disrupted = result?.legs.filter(isDisrupted) ?? [];
   const normal = result?.legs.filter((l) => !isDisrupted(l)) ?? [];
+
+  const inputCls = "bg-white border border-zinc-300 rounded-lg px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-100 font-mono uppercase";
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-lg font-semibold mb-1">Flight lookup</h1>
+        <h1 className="text-2xl font-semibold mb-1">Check a flight</h1>
         <p className="text-zinc-500 text-sm">
-          Look up a flight and check whether the disruption coding is consistent with observed data.
+          Enter your flight below. We&apos;ll show you what actually happened that day and what other airlines were reporting at the same airports.
         </p>
       </div>
 
-      <form onSubmit={lookup} className="flex flex-wrap gap-3 items-end">
+      <form onSubmit={handleSubmit} className="bg-white border border-zinc-200 rounded-xl p-5 flex flex-wrap gap-4 items-end">
         <label className="flex flex-col gap-1 text-xs text-zinc-500">
           Date
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-zinc-500"
+            className="bg-white border border-zinc-300 rounded-lg px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-100"
             required
           />
         </label>
         <label className="flex flex-col gap-1 text-xs text-zinc-500">
-          Carrier
+          Airline code
           <input
             type="text"
             value={carrier}
             onChange={(e) => setCarrier(e.target.value.toUpperCase())}
             placeholder="UA"
             maxLength={3}
-            className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-sm text-zinc-100 w-20 focus:outline-none focus:border-zinc-500 uppercase"
+            className={`${inputCls} w-20`}
             required
           />
         </label>
@@ -418,70 +435,68 @@ export default function LookupPage() {
             value={flightNum}
             onChange={(e) => setFlightNum(e.target.value)}
             placeholder="1546"
-            className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-sm text-zinc-100 w-28 focus:outline-none focus:border-zinc-500"
+            className={`${inputCls} w-28`}
             required
           />
         </label>
         <label className="flex flex-col gap-1 text-xs text-zinc-500">
-          Origin <span className="text-zinc-700">(optional)</span>
+          From <span className="text-zinc-400">(optional)</span>
           <input
             type="text"
             value={originFilter}
             onChange={(e) => setOriginFilter(e.target.value.toUpperCase())}
             placeholder="SAN"
             maxLength={3}
-            className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-sm text-zinc-100 w-20 focus:outline-none focus:border-zinc-500 uppercase"
+            className={`${inputCls} w-20`}
           />
         </label>
         <label className="flex flex-col gap-1 text-xs text-zinc-500">
-          Dest <span className="text-zinc-700">(optional)</span>
+          To <span className="text-zinc-400">(optional)</span>
           <input
             type="text"
             value={destFilter}
             onChange={(e) => setDestFilter(e.target.value.toUpperCase())}
             placeholder="EWR"
             maxLength={3}
-            className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-sm text-zinc-100 w-20 focus:outline-none focus:border-zinc-500 uppercase"
+            className={`${inputCls} w-20`}
           />
         </label>
         <button
           type="submit"
           disabled={loading}
-          className="px-5 py-2 bg-zinc-100 text-zinc-900 rounded text-sm font-medium hover:bg-white disabled:opacity-50 transition-colors"
+          className="px-5 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 disabled:opacity-50 transition-colors"
         >
-          {loading ? "searching…" : "Look up"}
+          {loading ? "searching…" : "Check flight"}
         </button>
       </form>
 
       {error && (
-        <p className="text-red-400 text-sm">
+        <p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-3">
           Error: {error} — is the API running?{" "}
-          <code className="text-zinc-500">uvicorn pipeline.api:app --reload</code>
+          <code className="font-mono text-red-500">uvicorn pipeline.api:app --reload</code>
         </p>
       )}
 
       {result && !result.found && (
-        <div className="text-zinc-500 text-sm space-y-1">
-          <p>Not found in federal data.</p>
-          <p className="text-zinc-600">
-            Possible reasons: foreign airline, international flight, operated by a regional partner, or month not downloaded yet.
+        <div className="text-zinc-600 text-sm bg-zinc-50 border border-zinc-200 rounded-lg px-4 py-3 space-y-1">
+          <p>Flight not found.</p>
+          <p className="text-zinc-400">
+            This might be a foreign airline, an international route, a flight operated by a regional partner, or data we haven&apos;t loaded yet.
           </p>
         </div>
       )}
 
       {result?.found && (
         <div className="space-y-4">
-          {/* Disrupted legs first */}
           {disrupted.map((leg, i) => (
             <LegCard key={i} leg={leg} commitments={commitments} />
           ))}
 
-          {/* Normal legs — collapsed */}
           {normal.length > 0 && (
-            <div className="border border-zinc-800 rounded-lg overflow-hidden">
+            <div className="bg-white border border-zinc-200 rounded-xl overflow-hidden">
               <button
                 onClick={() => setShowNormal((s) => !s)}
-                className="w-full flex items-center justify-between px-5 py-3 text-sm text-zinc-500 hover:text-zinc-300 hover:bg-zinc-900/50 transition-colors"
+                className="w-full flex items-center justify-between px-5 py-3 text-sm text-zinc-500 hover:text-zinc-700 hover:bg-zinc-50 transition-colors"
               >
                 <span>{normal.length} leg{normal.length !== 1 ? "s" : ""} operated normally</span>
                 <span>{showNormal ? "▲" : "▼"}</span>
@@ -496,5 +511,13 @@ export default function LookupPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function LookupPage() {
+  return (
+    <Suspense>
+      <LookupPageInner />
+    </Suspense>
   );
 }

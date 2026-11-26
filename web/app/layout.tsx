@@ -1,28 +1,29 @@
 import type { Metadata } from "next";
-import { Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 
+const sans = Geist({ variable: "--font-sans", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "flightgap — flight reliability from the passenger's side",
-  description: "Was your flight really on time? Was your cancellation really weather? Check the federal data, see what you were owed, and compare it to what you got.",
+  title: "flightgap — was your flight really OK?",
+  description: "Passenger-side flight stats. Was your cancellation really weather? Was your flight actually on time? See what you were owed and what you got.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${mono.variable} h-full`}>
-      <body className="min-h-full bg-zinc-950 text-zinc-100 font-mono antialiased flex flex-col">
-        <header className="border-b border-zinc-800 px-6 py-3 flex items-center gap-6 text-sm">
-          <Link href="/" className="text-white font-semibold tracking-tight">flightgap</Link>
-          <nav className="flex gap-4 text-zinc-400">
-            <Link href="/lookup" className="hover:text-white transition-colors">flight check</Link>
-            <Link href="/padding" className="hover:text-white transition-colors">padding</Link>
-            <Link href="/reports" className="hover:text-white transition-colors">reports</Link>
+    <html lang="en" className={`${sans.variable} ${mono.variable} h-full`}>
+      <body className="min-h-full bg-zinc-50 text-zinc-900 font-sans antialiased flex flex-col">
+        <header className="bg-white border-b border-zinc-200 px-8 md:px-16 py-5 flex items-center justify-center gap-10 text-base">
+          <Link href="/" className="text-zinc-900 font-bold tracking-tight text-lg">flightgap</Link>
+          <nav className="flex gap-8 text-zinc-500">
+            <Link href="/lookup" className="hover:text-zinc-900 transition-colors">check a flight</Link>
+            <Link href="/padding" className="hover:text-zinc-900 transition-colors">padded schedules</Link>
+            <Link href="/reports" className="hover:text-zinc-900 transition-colors">what you were owed</Link>
           </nav>
         </header>
-        <main className="flex-1 px-6 py-8 max-w-4xl mx-auto w-full">
+        <main className="flex-1 px-8 md:px-16 py-16 max-w-5xl mx-auto w-full">
           {children}
         </main>
       </body>

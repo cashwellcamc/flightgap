@@ -27,25 +27,23 @@ interface PaddingRow {
 }
 
 function padColor(min: number) {
-  if (min >= 20) return "text-red-400";
-  if (min >= 10) return "text-amber-400";
-  if (min < 0) return "text-emerald-400";
-  return "text-zinc-200";
+  if (min >= 20) return "text-red-600";
+  if (min >= 10) return "text-amber-600";
+  if (min < 0) return "text-emerald-600";
+  return "text-zinc-700";
 }
 
 const CARRIER_COLORS = [
-  "#60a5fa", // blue
-  "#34d399", // emerald
-  "#fbbf24", // amber
-  "#f472b6", // pink
-  "#a78bfa", // violet
-  "#fb7185", // rose
+  "#2563eb",
+  "#059669",
+  "#d97706",
+  "#db2777",
+  "#7c3aed",
+  "#e11d48",
 ];
 
 function buildTakeaway(rows: PaddingRow[]): string {
   if (rows.length === 0) return "";
-
-  // Find most-flown carrier/route
   const top = rows.reduce((best, r) => (r.flights > best.flights ? r : best), rows[0]);
   const years = [...new Set(rows.filter(r => r.carrier === top.carrier).map(r => r.yr))].sort();
   const firstYear = years[0];
@@ -112,15 +110,15 @@ export default function PaddingPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-lg font-semibold mb-1">Schedule padding</h1>
+        <h1 className="text-2xl font-semibold mb-1">Padded schedules</h1>
         <p className="text-zinc-500 text-sm">
-          Padding = average scheduled time minus median actual time. Airlines inflate schedules
-          to boost on-time stats — rising padding with flat actual times means the same flight
-          takes the same time, but now counts as &quot;on time.&quot;
+          Airlines quietly add extra time to published schedules so the same slow flight still counts as &quot;on time.&quot;
+          The gap between the scheduled time and how long the flight actually takes is the cushion they&apos;ve built in.
+          If that gap is growing while actual flight times stay flat, the schedule is just being stretched to hide delays.
         </p>
       </div>
 
-      <form onSubmit={search} className="flex flex-wrap gap-3 items-end">
+      <form onSubmit={search} className="bg-white border border-zinc-200 rounded-xl p-5 flex flex-wrap gap-4 items-end">
         <label className="flex flex-col gap-1 text-xs text-zinc-500">
           Route (optional)
           <input
@@ -128,13 +126,13 @@ export default function PaddingPage() {
             value={route}
             onChange={(e) => setRoute(e.target.value.toUpperCase())}
             placeholder="SAN-EWR"
-            className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-sm text-zinc-100 w-32 focus:outline-none focus:border-zinc-500 uppercase"
+            className="bg-white border border-zinc-300 rounded-lg px-3 py-2 text-sm text-zinc-900 font-mono uppercase w-32 focus:outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-100"
           />
         </label>
         <button
           type="submit"
           disabled={loading}
-          className="px-5 py-2 bg-zinc-100 text-zinc-900 rounded text-sm font-medium hover:bg-white disabled:opacity-50 transition-colors"
+          className="px-5 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 disabled:opacity-50 transition-colors"
         >
           {loading ? "loading…" : "Search"}
         </button>
@@ -142,7 +140,7 @@ export default function PaddingPage() {
           <button
             type="button"
             onClick={() => { setRoute(""); setRows(null); }}
-            className="px-3 py-2 text-zinc-500 text-sm hover:text-zinc-300 transition-colors"
+            className="px-3 py-2 text-zinc-400 text-sm hover:text-zinc-600 transition-colors"
           >
             clear
           </button>
@@ -150,51 +148,50 @@ export default function PaddingPage() {
       </form>
 
       {error && (
-        <p className="text-red-400 text-sm">
-          Error: {error} — is the API running?{" "}
-          <code className="text-zinc-500">uvicorn pipeline.api:app --reload</code>
+        <p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+          Error: {error} — is the API running?
         </p>
       )}
 
       {rows && rows.length === 0 && (
-        <p className="text-zinc-500 text-sm">No results (need ≥50 operated flights).</p>
+        <p className="text-zinc-500 text-sm">No data yet — need at least 50 flights on this route.</p>
       )}
 
       {rows && rows.length > 0 && (
         <div className="space-y-8">
           {/* Takeaway sentence */}
-          <p className="text-zinc-300 text-sm leading-relaxed border-l-2 border-zinc-700 pl-4">
+          <p className="text-zinc-700 text-sm leading-relaxed border-l-2 border-zinc-300 pl-4">
             {takeaway}
           </p>
 
           {/* Line chart */}
           {carriers.length > 0 && (
-            <div className="space-y-3">
-              <p className="text-xs text-zinc-600 uppercase tracking-wider">
-                Average scheduled vs. median actual elapsed time (min){multiYear ? " by year" : ""}
+            <div className="bg-white border border-zinc-200 rounded-xl p-5 space-y-3">
+              <p className="text-xs text-zinc-400 uppercase tracking-wider">
+                Scheduled vs. typical actual flight time (minutes){multiYear ? " by year" : ""}
               </p>
               <ResponsiveContainer width="100%" height={260}>
                 <LineChart data={chartData} margin={{ top: 4, right: 8, bottom: 4, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
                   <XAxis
                     dataKey="yr"
-                    stroke="#52525b"
-                    tick={{ fill: "#71717a", fontSize: 11 }}
+                    stroke="#d4d4d8"
+                    tick={{ fill: "#a1a1aa", fontSize: 11 }}
                     tickLine={false}
                   />
                   <YAxis
-                    stroke="#52525b"
-                    tick={{ fill: "#71717a", fontSize: 11 }}
+                    stroke="#d4d4d8"
+                    tick={{ fill: "#a1a1aa", fontSize: 11 }}
                     tickLine={false}
                     width={36}
                   />
                   <Tooltip
-                    contentStyle={{ background: "#18181b", border: "1px solid #3f3f46", borderRadius: 6, fontSize: 12 }}
-                    labelStyle={{ color: "#a1a1aa" }}
-                    itemStyle={{ color: "#e4e4e7" }}
+                    contentStyle={{ background: "#ffffff", border: "1px solid #e4e4e7", borderRadius: 8, fontSize: 12, boxShadow: "0 1px 4px rgba(0,0,0,0.08)" }}
+                    labelStyle={{ color: "#71717a" }}
+                    itemStyle={{ color: "#3f3f46" }}
                   />
                   <Legend
-                    wrapperStyle={{ fontSize: 11, color: "#71717a", paddingTop: 8 }}
+                    wrapperStyle={{ fontSize: 11, color: "#a1a1aa", paddingTop: 8 }}
                     formatter={(value: string) => value.replace("_sched", " sched").replace("_actual", " actual")}
                   />
                   {carriers.map((c, i) => {
@@ -225,44 +222,46 @@ export default function PaddingPage() {
                   })}
                 </LineChart>
               </ResponsiveContainer>
-              <p className="text-xs text-zinc-700">Dashed = scheduled avg · Solid = actual median · Gap between them = padding</p>
+              <p className="text-xs text-zinc-400">Dashed = scheduled time · Solid = typical actual time · Gap between them = built-in cushion</p>
             </div>
           )}
 
           {/* Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-zinc-500 text-xs uppercase tracking-wider border-b border-zinc-800">
-                  <th className="text-left py-2 pr-4">Carrier</th>
-                  <th className="text-left py-2 pr-4">Route</th>
-                  <th className="text-right py-2 pr-4">Year</th>
-                  <th className="text-right py-2 pr-4">Flights</th>
-                  <th className="text-right py-2 pr-4">Sched min</th>
-                  <th className="text-right py-2 pr-4">Actual med</th>
-                  <th className="text-right py-2 pr-4">Padding</th>
-                  <th className="text-right py-2 pr-4">% 60min+</th>
-                  <th className="text-right py-2">p90 delay</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-900">
-                {rows.map((r, i) => (
-                  <tr key={i} className="hover:bg-zinc-900/50 transition-colors">
-                    <td className="py-2 pr-4 text-zinc-300">{r.carrier}</td>
-                    <td className="py-2 pr-4 text-zinc-300">{r.route}</td>
-                    <td className="py-2 pr-4 text-right text-zinc-400">{r.yr}</td>
-                    <td className="py-2 pr-4 text-right text-zinc-400">{r.flights.toLocaleString()}</td>
-                    <td className="py-2 pr-4 text-right text-zinc-400">{r.avg_sched_min}</td>
-                    <td className="py-2 pr-4 text-right text-zinc-400">{r.median_actual_min}</td>
-                    <td className={`py-2 pr-4 text-right font-medium ${padColor(r.padding_min)}`}>
-                      {r.padding_min > 0 ? "+" : ""}{r.padding_min}
-                    </td>
-                    <td className="py-2 pr-4 text-right text-zinc-400">{r.pct_60min_late}%</td>
-                    <td className="py-2 text-right text-zinc-400">{r.p90_arr_delay_min}</td>
+          <div className="bg-white border border-zinc-200 rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-zinc-400 text-xs uppercase tracking-wider border-b border-zinc-100 bg-zinc-50">
+                    <th className="text-left py-3 px-4">Carrier</th>
+                    <th className="text-left py-3 px-4">Route</th>
+                    <th className="text-right py-3 px-4">Year</th>
+                    <th className="text-right py-3 px-4">Flights</th>
+                    <th className="text-right py-3 px-4">Scheduled</th>
+                    <th className="text-right py-3 px-4">Typical actual</th>
+                    <th className="text-right py-3 px-4">Cushion</th>
+                    <th className="text-right py-3 px-4">% 1hr+ late</th>
+                    <th className="text-right py-3 px-4">Worst 10% delay</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-zinc-100">
+                  {rows.map((r, i) => (
+                    <tr key={i} className="hover:bg-zinc-50 transition-colors">
+                      <td className="py-2.5 px-4 text-zinc-700 font-mono">{r.carrier}</td>
+                      <td className="py-2.5 px-4 text-zinc-700 font-mono">{r.route}</td>
+                      <td className="py-2.5 px-4 text-right text-zinc-500 font-mono">{r.yr}</td>
+                      <td className="py-2.5 px-4 text-right text-zinc-500 font-mono">{r.flights.toLocaleString()}</td>
+                      <td className="py-2.5 px-4 text-right text-zinc-500 font-mono">{r.avg_sched_min}</td>
+                      <td className="py-2.5 px-4 text-right text-zinc-500 font-mono">{r.median_actual_min}</td>
+                      <td className={`py-2.5 px-4 text-right font-semibold font-mono ${padColor(r.padding_min)}`}>
+                        {r.padding_min > 0 ? "+" : ""}{r.padding_min}
+                      </td>
+                      <td className="py-2.5 px-4 text-right text-zinc-500 font-mono">{r.pct_60min_late}%</td>
+                      <td className="py-2.5 px-4 text-right text-zinc-500 font-mono">{r.p90_arr_delay_min}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
